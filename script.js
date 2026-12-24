@@ -4,6 +4,20 @@
   const state = { track:"bank", mode:"all", questions:[], index:0, answers:[], order:[], sourceTotal:0 };
   const letters = ["A","B","C","D","E","F","G","H"];
 
+  // Excel funksiyalari uchun izohlar (javobdan keyin chiqadi)
+  const notes = [
+    [/(СРЗНАЧ|AVERAGE)\s*\(/i, "СРЗНАЧ (AVERAGE) — o‘rtacha qiymat. Oraliqdagi bo‘sh kataklar hisobga olinmaydi."],
+    [/(СУММ|SUM)\s*\(/i, "СУММ (SUM) — sonlar yig‘indisi."],
+    [/([МM][АA][КK][СC]|MAX)\s*\(/i, "МАКС (MAX) — eng katta qiymat."],
+    [/(МИН|MIN)\s*\(/i, "МИН (MIN) — eng kichik qiymat."],
+    [/(СЧ[ЕЁ]Т|COUNT)\s*\(/i, "СЧЁТ (COUNT) — son yozilgan kataklar soni."],
+    [/(КОРЕНЬ|SQRT)\s*\(/i, "КОРЕНЬ (SQRT) — kvadrat ildiz."]
+  ];
+  function explain(q) {
+    const own = q.izoh ? [q.izoh] : [];
+    return own.concat(notes.filter(([re]) => re.test(q.question)).map(n => n[1]));
+  }
+
   function show(view) {
     views.forEach(id => $(id).classList.toggle("active", id === view));
     window.scrollTo({top:0, behavior:"smooth"});
@@ -25,7 +39,7 @@
   function prepareQuestion(q) {
     const pairs = q.options.map((text, i) => ({text, correct:i===q.correct}));
     const mixed = shuffle(pairs);
-    return {question:q.question, options:mixed.map(x=>x.text), correct:mixed.findIndex(x=>x.correct)};
+    return {izoh:q.izoh, question:q.question, options:mixed.map(x=>x.text), correct:mixed.findIndex(x=>x.correct)};
   }
   function start(mode) {
     state.mode = mode;
@@ -71,6 +85,9 @@
       if(answer===q.correct) { feedback.classList.add("good"); feedback.textContent="To‘g‘ri! Javobingiz qabul qilindi."; }
       else { feedback.classList.add("bad"); feedback.textContent=`Xato. To‘g‘ri javob: ${letters[q.correct]||q.correct+1}. ${q.options[q.correct]}`; }
     }
+    const izoh = answer===null ? [] : explain(q);
+    if(izoh.length) feedback.textContent += "\n\nIzoh: " + izoh.join("\n");
+    feedback.style.whiteSpace = "pre-line";
     $("prevQuestion").disabled=state.index===0;
     $("nextQuestion").textContent=state.index===total-1 ? (state.mode==="exam" ? "Natijani ko‘rish →" : "Yakunlash →") : "Keyingi savol →";
     const stats=answeredStats();
