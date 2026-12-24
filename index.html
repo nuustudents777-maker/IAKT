@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#101c35">
   <title>IAKT | Bilimlar sinovi</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -90,5 +92,6 @@
   <footer><span>IAKT TEST PLATFORMASI</span><span>Manba: foydalanuvchi taqdim etgan savollar</span></footer>
   <script src="questions.js?v=3"></script>
   <script src="script.js?v=2"></script>
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
